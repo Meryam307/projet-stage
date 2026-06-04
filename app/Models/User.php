@@ -16,6 +16,8 @@ class User extends Authenticatable
         'role',
         'telephone',
         'cin',
+        'service',
+        'niveau',
     ];
 
     protected $hidden = [
@@ -27,7 +29,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
         ];
     }
 
@@ -61,5 +63,21 @@ class User extends Authenticatable
     public function isCitoyen(): bool
     {
         return $this->role === 'citoyen';
+    }
+
+    // Méthodes diagramme
+    public function seConnecter(): bool
+    {
+        return auth()->check();
+    }
+
+    public function seDeconnecter(): void
+    {
+        auth()->logout();
+    }
+
+    public function modifierProfil(array $data): void
+    {
+        $this->update($data);
     }
 }

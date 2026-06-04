@@ -23,4 +23,10 @@ class Historique extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    // Méthode diagramme
+    public function enregistrer(): void
+    {
+        $this->save();
+    }
 }

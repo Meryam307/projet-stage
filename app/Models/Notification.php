@@ -11,11 +11,13 @@ class Notification extends Model
         'message',
         'lu',
         'date_lecture',
+        'date_envoi',
     ];
 
     protected $casts = [
-        'lu' => 'boolean',
+        'lu'           => 'boolean',
         'date_lecture' => 'datetime',
+        'date_envoi'   => 'datetime',
     ];
 
     // Relations
@@ -27,5 +29,19 @@ class Notification extends Model
     public function reclamation()
     {
         return $this->belongsTo(Reclamation::class);
+    }
+
+    // Méthodes diagramme
+    public function envoyer(): void
+    {
+        $this->update(['date_envoi' => now()]);
+    }
+
+    public function marquerCommeLu(): void
+    {
+        $this->update([
+            'lu'           => true,
+            'date_lecture' => now(),
+        ]);
     }
 }

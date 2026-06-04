@@ -15,4 +15,15 @@ class Categorie extends Model
     {
         return $this->hasMany(Reclamation::class);
     }
+
+    // Méthodes diagramme
+    public function getReclamations()
+    {
+        return $this->reclamations()->get();
+    }
+
+    public function compterReclamations(): int
+    {
+        return $this->reclamations()->count();
+    }
 }
