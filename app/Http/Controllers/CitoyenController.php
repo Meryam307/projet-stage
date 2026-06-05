@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Reclamation;
 use App\Models\Categorie;
+use App\Models\Notification;
 
 class CitoyenController extends Controller
 {
@@ -65,5 +66,13 @@ class CitoyenController extends Controller
         $reclamation = Reclamation::where('user_id', auth()->id())
                                   ->findOrFail($id);
         return view('citoyen.show', compact('reclamation'));
+    }
+
+    public function marquerLu($id)
+    {
+        $notif = Notification::where('user_id', auth()->id())
+                              ->findOrFail($id);
+        $notif->marquerCommeLu();
+        return back();
     }
 }

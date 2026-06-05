@@ -118,8 +118,50 @@
 <div class="main-content">
     <div class="topbar">
         <h5 class="page-title">@yield('page-title', 'ReclaFlow')</h5>
-        <div>
-            <i class="bi bi-bell text-muted me-3" style="font-size:1.2rem;"></i>
+        <div class="d-flex align-items-center gap-3">
+
+            <!-- Notifications -->
+            @php
+                $notifCount = auth()->user()->notifications()->where('lu', false)->count();
+                $role = auth()->user()->role;
+            @endphp
+            <div class="position-relative dropdown">
+                <i class="bi bi-bell text-muted" style="font-size:1.2rem; cursor:pointer;"
+                   data-bs-toggle="dropdown" aria-expanded="false"></i>
+                @if($notifCount > 0)
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px;">
+                        {{ $notifCount }}
+                    </span>
+                @endif
+                <ul class="dropdown-menu dropdown-menu-end shadow" style="width:320px; max-height:400px; overflow-y:auto;">
+                    <li class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Notifications
+                            @if($notifCount > 0)
+                                <span class="badge bg-danger ms-1">{{ $notifCount }}</span>
+                            @endif
+                        </span>
+                    </li>
+                    @forelse(auth()->user()->notifications()->latest()->take(5)->get() as $notif)
+                    <li>
+                        <form method="POST" action="{{ route($role . '.notifications.lu', $notif->id) }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item {{ $notif->lu ? '' : 'bg-light fw-semibold' }} py-2 text-start w-100 border-0" style="background:none;">
+                                <div class="small text-dark">{{ $notif->message }}</div>
+                                <div class="text-muted" style="font-size:11px;">
+                                    {{ $notif->created_at->diffForHumans() }}
+                                    @if(!$notif->lu)
+                                        <span class="badge bg-danger ms-1" style="font-size:9px;">Nouveau</span>
+                                    @endif
+                                </div>
+                            </button>
+                        </form>
+                    </li>
+                    @empty
+                    <li><div class="dropdown-item text-muted small py-3 text-center">Aucune notification</div></li>
+                    @endforelse
+                </ul>
+            </div>
+
             <span class="text-muted" style="font-size:0.9rem;">{{ now()->format('d/m/Y') }}</span>
         </div>
     </div>

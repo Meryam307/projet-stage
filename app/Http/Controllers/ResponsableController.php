@@ -10,10 +10,10 @@ class ResponsableController extends Controller
 {
     public function dashboard()
     {
-        $total      = Reclamation::count();
-        $enCours    = Reclamation::where('statut', 'en_cours')->count();
-        $resolues   = Reclamation::where('statut', 'resolue')->count();
-        $enAttente  = Reclamation::where('statut', 'en_attente')->count();
+        $total     = Reclamation::count();
+        $enCours   = Reclamation::where('statut', 'en_cours')->count();
+        $resolues  = Reclamation::where('statut', 'resolue')->count();
+        $enAttente = Reclamation::where('statut', 'en_attente')->count();
 
         $reclamations = Reclamation::with(['user', 'categorie'])
                                    ->latest()
@@ -47,12 +47,10 @@ class ResponsableController extends Controller
             'commentaire' => 'nullable|string',
         ]);
 
-        $reclamation = Reclamation::findOrFail($id);
+        $reclamation  = Reclamation::findOrFail($id);
         $ancienStatut = $reclamation->statut;
-
         $reclamation->update(['statut' => $request->statut]);
 
-        // Historique
         Historique::create([
             'reclamation_id' => $reclamation->id,
             'user_id'        => auth()->id(),
@@ -61,11 +59,11 @@ class ResponsableController extends Controller
             'commentaire'    => $request->commentaire,
         ]);
 
-        // Notification citoyen
         Notification::create([
             'user_id'        => $reclamation->user_id,
             'reclamation_id' => $reclamation->id,
             'message'        => 'Votre réclamation "' . $reclamation->titre . '" est maintenant : ' . $request->statut,
+            'date_envoi'     => now(),
         ]);
 
         return redirect()->route('responsable.show', $id)
@@ -81,14 +79,22 @@ class ResponsableController extends Controller
         $reclamation = Reclamation::findOrFail($id);
         $reclamation->update(['reponse' => $request->reponse]);
 
-        // Notification citoyen
         Notification::create([
             'user_id'        => $reclamation->user_id,
             'reclamation_id' => $reclamation->id,
             'message'        => 'Vous avez reçu une réponse pour votre réclamation "' . $reclamation->titre . '"',
+            'date_envoi'     => now(),
         ]);
 
         return redirect()->route('responsable.show', $id)
                          ->with('success', 'Réponse envoyée avec succès!');
+    }
+
+    public function marquerLu($id)
+    {
+        $notif = Notification::where('user_id', auth()->id())
+                              ->findOrFail($id);
+        $notif->marquerCommeLu();
+        return back();
     }
 }

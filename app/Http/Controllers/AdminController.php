@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Reclamation;
 use App\Models\Categorie;
+use App\Models\Notification;
 
 class AdminController extends Controller
 {
@@ -22,9 +23,16 @@ class AdminController extends Controller
                                    ->take(10)
                                    ->get();
 
+        // Carte globale — toutes les réclamations géolocalisées
+        $reclamationsMap = Reclamation::with(['user', 'categorie'])
+                                      ->whereNotNull('latitude')
+                                      ->whereNotNull('longitude')
+                                      ->get();
+
         return view('admin.dashboard', compact(
             'totalUsers', 'totalReclamations', 'resolues',
-            'enCours', 'rejetees', 'totalCategories', 'reclamations'
+            'enCours', 'rejetees', 'totalCategories',
+            'reclamations', 'reclamationsMap'
         ));
     }
 
@@ -51,14 +59,14 @@ class AdminController extends Controller
 
         User::findOrFail($id)->update($request->only('name', 'email', 'role'));
 
-        return redirect()->route('admin.users.index')
+        return redirect()->route('admin.index')
                          ->with('success', 'Utilisateur mis à jour!');
     }
 
     public function destroy($id)
     {
         User::findOrFail($id)->delete();
-        return redirect()->route('admin.users.index')
+        return redirect()->route('admin.index')
                          ->with('success', 'Utilisateur supprimé!');
     }
 
@@ -96,5 +104,14 @@ class AdminController extends Controller
                                    ->latest()
                                    ->get();
         return view('admin.reclamations', compact('reclamations'));
+    }
+
+    // Notifications
+    public function marquerLu($id)
+    {
+        $notif = Notification::where('user_id', auth()->id())
+                              ->findOrFail($id);
+        $notif->marquerCommeLu();
+        return back();
     }
 }
