@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Historique extends Model
 {
+    protected $table = 'historique';
+
     protected $fillable = [
         'reclamation_id',
         'user_id',

@@ -51,6 +51,9 @@ class CitoyenController extends Controller
             'description'  => $request->description,
             'fichier'      => $fichier,
             'statut'       => 'soumise',
+            'latitude'     => $request->latitude,
+            'longitude'    => $request->longitude,
+            'adresse'      => $request->adresse,
         ]);
 
         return redirect()->route('citoyen.reclamations')

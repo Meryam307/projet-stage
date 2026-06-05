@@ -49,9 +49,14 @@
             <div class="mb-3">
                 <label class="form-label fw-semibold">
                     <i class="bi bi-geo-alt me-1"></i> Localisation du problème
-                    <span class="text-muted fw-normal small">(cliquez sur la carte pour marquer l'emplacement)</span>
                 </label>
-                <div id="map" style="height: 350px; border-radius: 10px; border: 1px solid #dee2e6;"></div>
+                <button type="button" class="btn btn-outline-primary btn-sm mb-2" onclick="detecterPosition()">
+                    <i class="bi bi-crosshair me-1"></i> Détecter ma position automatiquement
+                </button>
+                <div class="d-block">
+                    <span class="text-muted small">(ou cliquez sur la carte pour marquer l'emplacement)</span>
+                </div>
+                <div id="map" style="height: 350px; border-radius: 10px; border: 1px solid #dee2e6; margin-top: 8px;"></div>
                 <input type="hidden" name="latitude" id="latitude">
                 <input type="hidden" name="longitude" id="longitude">
                 <input type="text" name="adresse" id="adresse" class="form-control mt-2"
@@ -77,7 +82,14 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    var map = L.map('map').setView([34.0333, -5.0000], 13);
+    var map = L.map('map').setView([34.0372, -4.9998], 14);
+
+    // Limiter la carte à Fès uniquement
+    map.setMaxBounds([
+        [33.85, -5.25],
+        [34.20, -4.75]
+    ]);
+    map.setMinZoom(12);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
@@ -98,12 +110,42 @@
             marker = L.marker(e.latlng).addTo(map);
         }
 
-        // Reverse geocoding
         fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
             .then(r => r.json())
             .then(data => {
                 document.getElementById('adresse').value = data.display_name || '';
             });
     });
+
+    function detecterPosition() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                var lat = position.coords.latitude;
+                var lng = position.coords.longitude;
+
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lng;
+
+                var latlng = L.latLng(lat, lng);
+                map.setView(latlng, 16);
+
+                if (marker) {
+                    marker.setLatLng(latlng);
+                } else {
+                    marker = L.marker(latlng).addTo(map);
+                }
+
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+                    .then(r => r.json())
+                    .then(data => {
+                        document.getElementById('adresse').value = data.display_name || '';
+                    });
+            }, function() {
+                alert('Impossible de détecter votre position. Cliquez sur la carte manuellement.');
+            });
+        } else {
+            alert('La géolocalisation n\'est pas supportée par votre navigateur.');
+        }
+    }
 </script>
 @endpush
